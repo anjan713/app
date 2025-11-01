@@ -66,25 +66,7 @@ export async function GET(request) {
 
       try {
         // Get video details
-        let videoData = null;
-        try {
-          const videoResponse = await youtube.videos.list({
-            part: ['snippet', 'contentDetails'],
-            id: [videoId]
-          });
-
-          if (videoResponse.data.items && videoResponse.data.items.length > 0) {
-            const video = videoResponse.data.items[0];
-            videoData = {
-              title: video.snippet.title,
-              description: video.snippet.description,
-              thumbnail: video.snippet.thumbnails.high.url,
-              channelTitle: video.snippet.channelTitle
-            };
-          }
-        } catch (ytError) {
-          console.log('YouTube API not configured, using fallback');
-        }
+        let videoData = await fetchYouTubeVideo(videoId);
 
         // Try to get captions (requires OAuth, so we'll use a fallback)
         let transcript = '';
