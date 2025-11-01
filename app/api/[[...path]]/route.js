@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { MongoClient } from 'mongodb';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { google } from 'googleapis';
 
 const MONGO_URL = process.env.MONGO_URL;
 const DB_NAME = process.env.DB_NAME || 'smartchef';
