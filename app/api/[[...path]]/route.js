@@ -19,11 +19,33 @@ async function connectToDatabase() {
 // Initialize Gemini with Emergent LLM Key
 const genAI = new GoogleGenerativeAI(process.env.EMERGENT_LLM_KEY);
 
-// Initialize YouTube API
-const youtube = google.youtube({
-  version: 'v3',
-  auth: process.env.YOUTUBE_API_KEY || 'YOUR_YOUTUBE_API_KEY_HERE'
-});
+// YouTube API endpoint helper
+async function fetchYouTubeVideo(videoId) {
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  if (!apiKey || apiKey === 'YOUR_YOUTUBE_API_KEY_HERE') {
+    return null;
+  }
+  
+  try {
+    const response = await fetch(
+      `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${videoId}&key=${apiKey}`
+    );
+    const data = await response.json();
+    
+    if (data.items && data.items.length > 0) {
+      const video = data.items[0];
+      return {
+        title: video.snippet.title,
+        description: video.snippet.description,
+        thumbnail: video.snippet.thumbnails.high.url,
+        channelTitle: video.snippet.channelTitle
+      };
+    }
+  } catch (error) {
+    console.error('YouTube API error:', error);
+  }
+  return null;
+}
 
 // Route handler
 export async function GET(request) {
